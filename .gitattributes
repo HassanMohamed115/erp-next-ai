@@ -1,0 +1,2 @@
+*.sh text eol=lf
+sites/apps.txt text eol=lf

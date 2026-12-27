@@ -1,0 +1,61 @@
+{
+    "frappe": {
+        "resolution": {
+            "commit_hash": null,
+            "branch": null
+        },
+        "required": [],
+        "idx": 1,
+        "version": "15.63.1"
+    },
+    "erpnext": {
+        "is_repo": true,
+        "resolution": {
+            "commit_hash": "2eb7a688cba73582e57f58905a8e68d401b92987",
+            "branch": "version-15"
+        },
+        "required": [],
+        "idx": 2,
+        "version": "15.57.5"
+    },
+    "hrms": {
+        "is_repo": true,
+        "resolution": {
+            "commit_hash": "68b1175f06a9320e61ed65f1e112da63027ac9e4",
+            "branch": "develop"
+        },
+        "required": [],
+        "idx": 3,
+        "version": "16.0.0-dev"
+    },
+    "erpnext_shipping": {
+        "is_repo": true,
+        "resolution": {
+            "commit_hash": "1aa779e1cfc5f1bf3f44eb2e2c79ea298fb0532f",
+            "branch": "version-15"
+        },
+        "required": [],
+        "idx": 4,
+        "version": "15.0.3"
+    },
+    "cargo_management": {
+        "is_repo": true,
+        "resolution": {
+            "commit_hash": "d088f6fff88f6346130f390410feebf2d02cbbf5",
+            "branch": "develop"
+        },
+        "required": [],
+        "idx": 5,
+        "version": "15.3.0"
+    },
+    "erpnext_arabic_layout": {
+        "is_repo": true,
+        "resolution": {
+            "commit_hash": "71ac028f3c021b83d294b90a758442765c18561f",
+            "branch": "master"
+        },
+        "required": [],
+        "idx": 6,
+        "version": "0.0.1"
+    }
+}

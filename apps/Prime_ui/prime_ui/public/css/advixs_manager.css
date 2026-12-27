@@ -1,0 +1,267 @@
+/* ADVIXS Manager workspace. Direction follows the user's language.
+   Nothing here applies while the workspace is being edited. */
+#page-Workspaces [data-pui-section="0"] { --sec: #0d9488; }
+#page-Workspaces [data-pui-section="1"] { --sec: #2563eb; }
+#page-Workspaces [data-pui-section="2"] { --sec: #7c3aed; }
+#page-Workspaces [data-pui-section="3"] { --sec: #c2710c; }
+#page-Workspaces [data-pui-section="4"] { --sec: #db2777; }
+#page-Workspaces [data-pui-section="5"] { --sec: #16a34a; }
+
+/* Section headings */
+#page-Workspaces:not(:has(.edit-mode)) .pui-section .ce-header {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	margin: 20px 0 10px;
+	padding-bottom: 10px;
+	border-bottom: 1px solid var(--pui-border);
+	color: var(--pui-fg);
+}
+#page-Workspaces:not(:has(.edit-mode)) .pui-section .ce-header::before {
+	content: "";
+	width: 4px;
+	height: 22px;
+	border-radius: 4px;
+	background: var(--sec);
+}
+#page-Workspaces:not(:has(.edit-mode)) .pui-section .ce-header .h4 {
+	margin: 0;
+	font-size: var(--pui-text-h2);
+}
+
+/* Shortcut tiles: four across, then two, then one */
+#page-Workspaces:not(:has(.edit-mode)) .ce-block.pui-tile {
+	flex: 0 0 25%;
+	width: 25%;
+	max-width: 25%;
+	padding: 6px;
+}
+#page-Workspaces:not(:has(.edit-mode)) .pui-tile .ce-block__content,
+#page-Workspaces:not(:has(.edit-mode)) .pui-tile .ce-block__content > div,
+#page-Workspaces:not(:has(.edit-mode)) .pui-tile .widget {
+	height: 100%;
+}
+#page-Workspaces:not(:has(.edit-mode)) .pui-tile .widget {
+	flex-direction: row;
+	align-items: center;
+	gap: 12px;
+	min-height: 76px;
+	margin: 0;
+	padding: 14px 16px;
+	cursor: pointer;
+	transition: border-color 0.15s, transform 0.15s;
+}
+#page-Workspaces:not(:has(.edit-mode)) .pui-tile .widget:hover {
+	border-color: var(--sec);
+	transform: translateY(-2px);
+}
+#page-Workspaces:not(:has(.edit-mode)) .pui-tile .widget-head {
+	flex: 1;
+	min-width: 0;
+	margin: 0;
+}
+#page-Workspaces:not(:has(.edit-mode)) .pui-tile .widget-title {
+	font-size: var(--pui-text-body);
+	font-weight: 600;
+	line-height: 1.4;
+}
+/* long Arabic names wrap instead of being cut off */
+#page-Workspaces:not(:has(.edit-mode)) .pui-tile .widget-title .ellipsis {
+	white-space: normal;
+	overflow: visible;
+}
+#page-Workspaces:not(:has(.edit-mode)) .pui-tile .widget-body:empty,
+#page-Workspaces:not(:has(.edit-mode)) .pui-tile .widget-footer:empty {
+	display: none;
+}
+.pui-chip {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	flex: 0 0 44px;
+	height: 44px;
+	border-radius: 12px;
+	color: var(--sec, var(--pui-primary));
+	background: color-mix(in srgb, var(--sec, var(--pui-primary)) 14%, transparent);
+}
+.pui-chip svg {
+	width: 22px;
+	height: 22px;
+	margin: 0 !important;
+}
+/* the two explanatory notes */
+#page-Workspaces:not(:has(.edit-mode)) .ce-paragraph .text-muted {
+	display: block;
+	margin-top: 6px;
+	padding: 10px 14px;
+	border: 1px solid var(--pui-border);
+	border-inline-start: 3px solid var(--sec);
+	border-radius: 10px;
+	background: var(--pui-card);
+	font-size: var(--pui-text-table);
+}
+
+@media (max-width: 1699.98px) {
+	#page-Workspaces:not(:has(.edit-mode)) .ce-block.pui-tile {
+		flex-basis: 33.333%;
+		width: 33.333%;
+		max-width: 33.333%;
+	}
+}
+@media (max-width: 575.98px) {
+	#page-Workspaces:not(:has(.edit-mode)) .ce-block.pui-tile {
+		flex-basis: 100%;
+		width: 100%;
+		max-width: 100%;
+	}
+}
+@media (prefers-reduced-motion: reduce) {
+	#page-Workspaces .pui-tile .widget {
+		transition: none;
+	}
+}
+
+/* headings sit on the page itself, not inside a card */
+#page-Workspaces:not(:has(.edit-mode)) .pui-section .widget.header {
+	margin: 0;
+	padding-inline: 6px;
+	background: transparent;
+	border: 0;
+}
+
+/* Header: flat card with quick actions and jumps to each section */
+.pui-hero {
+	margin: 4px 6px 8px;
+	padding: 24px;
+	border: 1px solid var(--pui-border);
+	border-radius: 16px;
+	background: var(--pui-card);
+}
+#page-Workspaces:has(.edit-mode) .pui-hero,
+#page-Workspaces:has(.edit-mode) .pui-count,
+#page-Workspaces:has(.edit-mode) .pui-new {
+	display: none;
+}
+.pui-hero p {
+	margin: 0;
+	color: var(--pui-muted-fg);
+}
+.pui-hero-actions,
+.pui-jumps {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+	margin-top: 16px;
+}
+.pui-action,
+.pui-jump {
+	display: inline-flex;
+	align-items: center;
+	gap: 8px;
+	min-height: 36px;
+	padding: 0 14px;
+	border-radius: 10px;
+	font-size: var(--pui-text-table);
+	font-weight: 600;
+}
+.pui-action {
+	border: 0;
+	background: var(--pui-primary);
+	color: var(--pui-primary-fg);
+}
+.pui-action:hover {
+	opacity: 0.9;
+}
+.pui-action svg,
+.pui-new svg {
+	width: 16px;
+	height: 16px;
+	margin: 0 !important;
+}
+.pui-jumps {
+	padding-top: 16px;
+	border-top: 1px solid var(--pui-border);
+}
+.pui-jumps:empty {
+	display: none;
+}
+.pui-jump {
+	border: 1px solid var(--pui-border);
+	background: transparent;
+	color: var(--pui-fg);
+}
+.pui-jump::before {
+	content: "";
+	width: 8px;
+	height: 8px;
+	border-radius: 50%;
+	background: var(--sec);
+}
+.pui-jump:hover {
+	border-color: var(--sec);
+}
+
+/* record count and "new" button on a tile */
+.pui-count {
+	flex-shrink: 0;
+	font-size: var(--pui-text-h1);
+	font-weight: 700;
+	font-variant-numeric: tabular-nums;
+	color: var(--pui-fg);
+}
+.pui-new {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	flex-shrink: 0;
+	width: 32px;
+	height: 32px;
+	padding: 0;
+	border: 1px solid var(--pui-border);
+	border-radius: 8px;
+	background: transparent;
+	color: var(--sec);
+}
+.pui-new:hover {
+	background: var(--sec);
+	color: #fff;
+}
+@media (pointer: coarse) {
+	.pui-action,
+	.pui-jump {
+		min-height: 44px;
+	}
+	.pui-new {
+		width: 44px;
+		height: 44px;
+	}
+}
+@media (max-width: 575.98px) {
+	.pui-hero {
+		padding: 16px;
+	}
+	.pui-action {
+		flex: 1 1 100%;
+		justify-content: center;
+	}
+}
+
+/* the arrow takes room from the name; the whole tile is already the link */
+#page-Workspaces:not(:has(.edit-mode)) .pui-tile .widget-control,
+#page-Workspaces:not(:has(.edit-mode)) .pui-tile .widget-title svg {
+	display: none;
+}
+@media (max-width: 1279.98px) {
+	#page-Workspaces:not(:has(.edit-mode)) .ce-block.pui-tile {
+		flex-basis: 50%;
+		width: 50%;
+		max-width: 50%;
+	}
+}
+@media (max-width: 767.98px) {
+	#page-Workspaces:not(:has(.edit-mode)) .ce-block.pui-tile {
+		flex-basis: 100%;
+		width: 100%;
+		max-width: 100%;
+	}
+}

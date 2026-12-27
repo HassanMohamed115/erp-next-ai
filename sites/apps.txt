@@ -1,0 +1,8 @@
+frappe
+erpnext
+erpnext_shipping
+hrms
+cargo_management
+erpnext_arabic_layout
+prime_bricks
+prime_ui

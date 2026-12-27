@@ -1,0 +1,95 @@
+name: erp-dev
+
+x-bench: &bench
+  image: erp-dev-bench
+  init: true
+  environment:
+    SITE_NAME: ${SITE_NAME:-erp.localhost}
+    SITE_APPS: ${SITE_APPS:-erpnext hrms erpnext_arabic_layout prime_bricks prime_ui}
+    ADMIN_PASSWORD: ${ADMIN_PASSWORD:?copy .env.example to .env first}
+    DB_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:?copy .env.example to .env first}
+    WEB_PORT: ${WEB_PORT:-8020}
+    SOCKETIO_PORT: ${SOCKETIO_PORT:-9020}
+    DEV_SERVER: "1"
+  volumes:
+    - ../apps:/home/frappe/bench/apps
+    - ../sites:/home/frappe/repo-sites:ro
+    - .:/home/frappe/bench/docker-dev
+    - env:/home/frappe/bench/env
+    - sites:/home/frappe/bench/sites
+    - logs:/home/frappe/bench/logs
+    - nm-frappe:/home/frappe/bench/apps/frappe/node_modules
+    - nm-erpnext:/home/frappe/bench/apps/erpnext/node_modules
+    - nm-hrms:/home/frappe/bench/apps/hrms/node_modules
+    - nm-hrms-frontend:/home/frappe/bench/apps/hrms/frontend/node_modules
+    - nm-hrms-roster:/home/frappe/bench/apps/hrms/roster/node_modules
+
+x-after-setup: &after-setup
+  setup: { condition: service_completed_successfully }
+
+services:
+  db:
+    image: mariadb:10.11
+    command: --character-set-server=utf8mb4 --collation-server=utf8mb4_unicode_ci --skip-character-set-client-handshake
+    environment:
+      MARIADB_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:?copy .env.example to .env first}
+    volumes: [db:/var/lib/mysql]
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 5s
+      retries: 30
+
+  redis:
+    image: redis:7-alpine
+
+  # Runs once on every `up`: installs packages, builds assets, creates or migrates the site.
+  setup:
+    <<: *bench
+    build: .
+    command: bash docker-dev/setup.sh
+    depends_on:
+      db: { condition: service_healthy }
+      redis: { condition: service_started }
+
+  web:
+    <<: *bench
+    command: bash docker-dev/run.sh web
+    ports:
+      - "127.0.0.1:${WEB_PORT:-8020}:${WEB_PORT:-8020}"
+      - "[::1]:${WEB_PORT:-8020}:${WEB_PORT:-8020}"
+      - "127.0.0.1:${SOCKETIO_PORT:-9020}:${SOCKETIO_PORT:-9020}"
+      - "[::1]:${SOCKETIO_PORT:-9020}:${SOCKETIO_PORT:-9020}"
+    depends_on: *after-setup
+
+  # Shares web's network so it can verify sessions against http://localhost:WEB_PORT
+  socketio:
+    <<: *bench
+    command: bash docker-dev/run.sh socketio
+    network_mode: service:web
+    depends_on: *after-setup
+
+  worker:
+    <<: *bench
+    command: bash docker-dev/run.sh worker
+    depends_on: *after-setup
+
+  scheduler:
+    <<: *bench
+    command: bash docker-dev/run.sh schedule
+    depends_on: *after-setup
+
+  watch:
+    <<: *bench
+    command: bash docker-dev/run.sh watch
+    depends_on: *after-setup
+
+volumes:
+  db: {}
+  env: {}
+  sites: {}
+  logs: {}
+  nm-frappe: {}
+  nm-erpnext: {}
+  nm-hrms: {}
+  nm-hrms-frontend: {}
+  nm-hrms-roster: {}

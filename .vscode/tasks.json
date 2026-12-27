@@ -1,0 +1,37 @@
+{
+  "version": "2.0.0",
+  "options": { "cwd": "${workspaceFolder}/docker-dev" },
+  "tasks": [
+    {
+      "label": "ERP: Start",
+      "type": "shell",
+      "command": "docker compose up -d",
+      "group": { "kind": "build", "isDefault": true },
+      "problemMatcher": []
+    },
+    {
+      "label": "ERP: Stop",
+      "type": "shell",
+      "command": "docker compose stop",
+      "problemMatcher": []
+    },
+    {
+      "label": "ERP: Setup logs",
+      "type": "shell",
+      "command": "docker compose logs -f setup",
+      "problemMatcher": []
+    },
+    {
+      "label": "ERP: Web logs",
+      "type": "shell",
+      "command": "docker compose logs -f web",
+      "problemMatcher": []
+    },
+    {
+      "label": "ERP: Restart after Python changes",
+      "type": "shell",
+      "command": "docker compose restart web worker scheduler",
+      "problemMatcher": []
+    }
+  ]
+}

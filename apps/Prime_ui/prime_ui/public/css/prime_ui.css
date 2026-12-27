@@ -1,0 +1,737 @@
+/* Design tokens. Flat colors only. */
+:root,
+[data-theme="light"] {
+	--pui-bg: lab(98.28% -0.65 -0.23);
+	--pui-fg: lab(7.28% -3.48 -5.64);
+	--pui-card: #fff;
+	--pui-muted: lab(95.4% -1.54 -1.48);
+	--pui-muted-fg: lab(44.39% -4.13 -5.79);
+	--pui-border: lab(90.76% -1.54 -1.48);
+	--pui-input: lab(88.45% -2.04 -1.97);
+	--pui-primary: lab(43.1% -33.51 -7.93);
+	--pui-primary-fg: lab(98.37% -3.33 -0.69);
+	--pui-accent: lab(94.49% -8.34 -1.72);
+	--pui-accent-fg: lab(25.34% -22.92 -6.84);
+	--pui-sidebar: #fff;
+	--pui-sidebar-fg: lab(18.87% -4.01 -5.73);
+}
+[data-theme="dark"] {
+	--pui-bg: lab(3.72% -1.39 -2.29);
+	--pui-fg: lab(94.23% -1.28 -1.23);
+	--pui-card: lab(7.27% -2.55 -3.97);
+	--pui-muted: lab(13.05% -2.84 -4.03);
+	--pui-muted-fg: lab(65.27% -3.49 -4.04);
+	--pui-border: lab(100% 0 0 / 0.09);
+	--pui-input: lab(100% 0 0 / 0.14);
+	--pui-primary: lab(68.8% -37.51 -6);
+	--pui-primary-fg: lab(5.49% -6.58 -3.33);
+	--pui-accent: lab(16.82% -10.99 -4.53);
+	--pui-accent-fg: lab(92.22% -10.01 -2.07);
+	--pui-sidebar: lab(5.3% -1.91 -3.13);
+	--pui-sidebar-fg: lab(82.66% -2.55 -2.46);
+}
+
+/* Map the tokens onto Frappe's variables */
+:root,
+[data-theme="light"],
+[data-theme="dark"] {
+	--font-stack: "IBM Plex Sans Arabic", ui-sans-serif, system-ui, sans-serif;
+	--pui-text-h1: 24px;
+	--pui-text-h2: 18px;
+	--pui-text-body: 14px;
+	--pui-text-table: 13px;
+	--pui-text-label: 12px;
+	--primary: var(--pui-primary);
+	--primary-color: var(--pui-primary);
+	--btn-primary: var(--pui-primary);
+	--border-primary: var(--pui-primary);
+	--progress-bar-bg: var(--pui-primary);
+	--bg-color: var(--pui-bg);
+	--fg-color: var(--pui-card);
+	--card-bg: var(--pui-card);
+	--modal-bg: var(--pui-card);
+	--popover-bg: var(--pui-card);
+	--toast-bg: var(--pui-card);
+	--navbar-bg: var(--pui-bg);
+	--subtle-accent: var(--pui-muted);
+	--subtle-fg: var(--pui-muted);
+	--highlight-color: var(--pui-muted);
+	--control-bg: var(--pui-muted);
+	--control-bg-on-gray: var(--pui-muted);
+	--disabled-control-bg: var(--pui-muted);
+	--fg-hover-color: var(--pui-muted);
+	--btn-default-bg: var(--pui-muted);
+	--btn-default-hover-bg: var(--pui-accent);
+	--sidebar-select-color: var(--pui-accent);
+	--border-color: var(--pui-border);
+	--table-border-color: var(--pui-border);
+	--dark-border-color: var(--pui-input);
+	--text-color: var(--pui-fg);
+	--heading-color: var(--pui-fg);
+	--text-muted: var(--pui-muted-fg);
+	--border-radius-sm: 8px;
+	--border-radius: 10px;
+	--border-radius-md: 12px;
+	--border-radius-lg: 16px;
+	--card-shadow: 0 0 0 1px var(--pui-border);
+	--navbar-height: 64px;
+	--btn-height: 32px;
+	--checkbox-gradient: none;
+	--checkbox-disabled-gradient: none;
+}
+
+body {
+	font-family: var(--font-stack);
+	background: var(--pui-bg);
+	color: var(--pui-fg);
+}
+
+/* Top bar */
+.navbar {
+	height: var(--navbar-height);
+	background: var(--pui-bg);
+	border-bottom: 1px solid var(--pui-border);
+}
+/* room above the top bar's contents; the sidebar header follows so the two stay level */
+body.pui-shell {
+	--navbar-height: 72px;
+}
+body.pui-shell .navbar,
+body.pui-shell .pui-head {
+	padding-top: 8px;
+}
+
+/* Cards */
+.frappe-card,
+.layout-main-section.frappe-card,
+.widget,
+.form-dashboard-section,
+.form-layout .form-page,
+.frappe-list .result,
+.login-content.page-card {
+	background: var(--pui-card);
+	border-radius: var(--border-radius-lg);
+}
+.frappe-card,
+.widget,
+.login-content.page-card {
+	border: 1px solid var(--pui-border);
+	box-shadow: none;
+}
+.page-head .title-text {
+	font-size: var(--pui-text-h1);
+	font-weight: 600;
+	letter-spacing: -0.025em;
+}
+.widget.number-widget-box .widget-content .number {
+	font-size: var(--pui-text-h1);
+	font-weight: 600;
+}
+
+/* Tables */
+.list-row-head,
+.datatable .dt-header .dt-cell {
+	background: var(--pui-muted);
+	color: var(--pui-muted-fg);
+	font-size: var(--pui-text-label);
+	font-weight: 500;
+}
+.list-row-container .list-row {
+	height: 52px;
+}
+.list-row:hover {
+	background: var(--pui-muted);
+}
+
+/* Buttons and inputs */
+.btn {
+	border-radius: var(--border-radius);
+	font-weight: 500;
+}
+.btn-primary,
+.btn-primary:hover,
+.btn-primary:focus,
+.btn-primary:active {
+	background: var(--pui-primary) !important;
+	border-color: var(--pui-primary) !important;
+	color: var(--pui-primary-fg) !important;
+}
+.btn-primary:hover {
+	opacity: 0.9;
+}
+.btn-primary .icon {
+	--icon-stroke: var(--pui-primary-fg);
+}
+.form-control,
+.input-with-feedback {
+	border: 1px solid var(--pui-input);
+	border-radius: var(--border-radius);
+}
+.form-control:focus {
+	border-color: var(--pui-primary);
+	box-shadow: 0 0 0 2px var(--pui-accent);
+}
+input[type="checkbox"]:checked {
+	background-color: var(--pui-primary);
+}
+
+/* Sidebar */
+:root {
+	--pui-side: 256px;
+	--pui-gap: 24px;
+}
+.pui-sidebar,
+.pui-backdrop,
+.pui-toggle {
+	display: none;
+}
+body.pui-shell .pui-sidebar {
+	display: flex;
+	flex-direction: column;
+	position: fixed;
+	inset-block: 0;
+	inset-inline-start: 0;
+	width: var(--pui-side);
+	z-index: 1031;
+	background: var(--pui-sidebar);
+	color: var(--pui-sidebar-fg);
+	border-inline-end: 1px solid var(--pui-border);
+}
+body.pui-shell .pui-toggle {
+	display: inline-flex;
+}
+body.pui-shell .pui-opener {
+	margin-inline-end: 8px;
+}
+.pui-head {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 8px;
+	height: var(--navbar-height);
+	flex-shrink: 0;
+	padding: 0 16px;
+	border-bottom: 1px solid var(--pui-border);
+}
+.pui-brand {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	min-width: 0;
+	font-weight: 600;
+	font-size: var(--pui-text-h2);
+	color: var(--pui-fg) !important;
+	text-decoration: none !important;
+}
+.pui-brand img {
+	width: 36px;
+	height: 36px;
+	border-radius: 10px;
+	object-fit: contain;
+	background: #fff;
+}
+.pui-brand span {
+	overflow: hidden;
+	white-space: nowrap;
+	text-overflow: ellipsis;
+}
+.pui-icon {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	flex-shrink: 0;
+	width: 36px;
+	height: 36px;
+	padding: 0;
+	border: 0;
+	border-radius: 10px;
+	background: transparent;
+	color: var(--pui-muted-fg);
+}
+.pui-icon:hover {
+	background: var(--pui-accent);
+	color: var(--pui-accent-fg);
+}
+.pui-icon svg {
+	width: 20px;
+	height: 20px;
+}
+.pui-search {
+	margin: 12px 12px 0;
+	padding: 8px 12px;
+	border: 1px solid var(--pui-input);
+	border-radius: 10px;
+	background: transparent;
+	color: var(--pui-fg);
+	font-size: var(--pui-text-table);
+}
+.pui-search:focus {
+	outline: 2px solid var(--pui-primary);
+	outline-offset: -1px;
+}
+.pui-sidebar nav {
+	flex: 1;
+	overflow-y: auto;
+	overscroll-behavior: contain;
+	scrollbar-width: thin;
+	scrollbar-color: var(--pui-border) transparent;
+	padding: 0 12px 24px;
+}
+.pui-group {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 8px;
+	width: 100%;
+	min-height: 40px;
+	margin-top: 8px;
+	padding: 8px 12px;
+	border: 0;
+	border-radius: 10px;
+	background: transparent;
+	text-align: start;
+	font-size: var(--pui-text-label);
+	font-weight: 600;
+	letter-spacing: 0.05em;
+	text-transform: uppercase;
+	color: var(--pui-muted-fg);
+}
+.pui-group:hover {
+	background: var(--pui-muted);
+}
+.pui-group svg {
+	flex-shrink: 0;
+	width: 16px;
+	height: 16px;
+	transition: transform 0.2s ease;
+}
+html[dir="rtl"] .pui-group svg {
+	transform: rotate(180deg);
+}
+html .pui-group[aria-expanded="true"] svg {
+	transform: rotate(90deg);
+}
+.pui-group-links[hidden] {
+	display: none;
+}
+.pui-link {
+	position: relative;
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	height: 38px;
+	margin-bottom: 2px;
+	padding-inline: calc(12px + var(--depth, 0) * 20px) 12px;
+	border-radius: 10px;
+	font-size: var(--pui-text-body);
+	font-weight: 500;
+	color: var(--pui-sidebar-fg) !important;
+	text-decoration: none !important;
+}
+.pui-link[hidden],
+.pui-group[hidden] {
+	display: none;
+}
+.pui-link .icon {
+	flex-shrink: 0;
+}
+/* a link above the first section gets the same gap as a section header */
+.pui-sidebar nav > .pui-link:first-child {
+	margin-top: 8px;
+}
+/* an outline drawing: keep Frappe's .icon fill and stroke colours off it */
+.pui-link .pui-ai-mark {
+	fill: none;
+	stroke: currentColor;
+}
+.pui-link:hover {
+	background: var(--pui-muted);
+}
+.pui-link.active {
+	background: var(--pui-accent);
+	color: var(--pui-accent-fg) !important;
+	font-weight: 600;
+}
+.pui-link.active::before {
+	content: "";
+	position: absolute;
+	inset-block: 9px;
+	inset-inline-start: 0;
+	width: 3px;
+	border-radius: 3px;
+	background: var(--pui-primary);
+}
+.pui-link span {
+	overflow: hidden;
+	white-space: nowrap;
+	text-overflow: ellipsis;
+}
+
+/* Desktop: content sits beside the sidebar.
+   The offset is on .main-section because Frappe forces body padding to 0. */
+@media (min-width: 1024px) {
+	body.pui-shell .main-section {
+		margin-inline-start: var(--pui-side);
+		transition: margin 0.2s ease;
+	}
+	body.pui-shell .pui-sidebar {
+		transition: width 0.2s ease;
+	}
+	body.pui-shell.pui-collapsed {
+		--pui-side: 72px;
+	}
+	body.pui-shell .navbar .navbar-home,
+	body.pui-shell .pui-opener {
+		display: none;
+	}
+	.pui-collapsed .pui-head {
+		justify-content: center;
+		padding: 0;
+	}
+	.pui-collapsed .pui-brand,
+	.pui-collapsed .pui-search,
+	.pui-collapsed .pui-link span {
+		display: none;
+	}
+	.pui-collapsed .pui-link {
+		justify-content: center;
+		padding-inline: 0;
+	}
+	.pui-collapsed .pui-group-links[hidden] {
+		display: block;
+	}
+	.pui-collapsed .pui-group svg {
+		display: none;
+	}
+	.pui-collapsed .pui-group {
+		min-height: 0;
+		height: 1px;
+		margin: 12px 8px;
+		padding: 0;
+		overflow: hidden;
+		background: var(--pui-border);
+		color: transparent;
+	}
+}
+
+/* Below 1024px: the sidebar is a drawer */
+@media (max-width: 1023.98px) {
+	body.pui-shell .pui-sidebar {
+		width: min(280px, 85vw);
+		visibility: hidden;
+		transform: translateX(-100%);
+		transition: transform 0.2s ease, visibility 0.2s;
+	}
+	html[dir="rtl"] body.pui-shell .pui-sidebar {
+		transform: translateX(100%);
+	}
+	html body.pui-shell.pui-open .pui-sidebar {
+		visibility: visible;
+		transform: none;
+	}
+	body.pui-shell .pui-backdrop {
+		display: block;
+		position: fixed;
+		inset: 0;
+		z-index: 1030;
+		background: rgb(0 0 0 / 0.5);
+		opacity: 0;
+		pointer-events: none;
+		transition: opacity 0.2s ease;
+	}
+	body.pui-shell.pui-open .pui-backdrop {
+		opacity: 1;
+		pointer-events: auto;
+	}
+	body.pui-open {
+		overflow: hidden;
+	}
+}
+@media (prefers-reduced-motion: reduce) {
+	.pui-sidebar,
+	.pui-backdrop,
+	body.pui-shell .main-section {
+		transition: none !important;
+	}
+}
+
+/* Page spacing and width */
+.main-section {
+	min-width: 0;
+}
+.main-section .container {
+	max-width: 100%;
+	padding-inline: var(--pui-gap);
+}
+.layout-main-section-wrapper,
+.layout-main-section,
+.form-column,
+.widget {
+	min-width: 0;
+}
+.widget {
+	overflow-wrap: anywhere;
+}
+
+/* Wide content scrolls inside its own box */
+.report-wrapper,
+.form-grid-container,
+.ql-editor,
+.frappe-control[data-fieldtype="HTML"],
+.print-format-container {
+	max-width: 100%;
+	overflow-x: auto;
+}
+.main-section img,
+.main-section iframe,
+.main-section video {
+	max-width: 100%;
+}
+
+@media (max-width: 767.98px) {
+	:root {
+		--pui-gap: 12px;
+	}
+	.page-head .title-text {
+		font-size: var(--pui-text-h1);
+	}
+	.codex-editor .ce-block {
+		flex: 0 0 100%;
+		width: 100%;
+		max-width: 100%;
+	}
+	.widget-group .widget-group-body {
+		grid-template-columns: minmax(0, 1fr) !important;
+	}
+	.page-head .page-head-content,
+	.page-head .page-actions {
+		flex-wrap: wrap;
+		row-gap: 8px;
+	}
+	/* 16px stops phones zooming in when a field is focused */
+	.main-section .form-control,
+	.modal .form-control {
+		font-size: 16px;
+	}
+}
+
+/* Touch screens: 44px targets */
+@media (pointer: coarse) {
+	.main-section .btn,
+	.modal .btn,
+	.main-section .form-control,
+	.modal .form-control,
+	.navbar .nav-link,
+	.dropdown-item,
+	.widget .link-item,
+	.widget .shortcut-widget-box,
+	.pui-link,
+	.pui-search {
+		min-height: 44px;
+	}
+	.pui-icon,
+	.main-section .btn.icon-btn,
+	.navbar .nav-link {
+		min-width: 44px;
+	}
+	.widget .link-item,
+	.dropdown-item {
+		display: flex;
+		align-items: center;
+	}
+	.dropdown-item.hidden,
+	.dropdown-item.hide {
+		display: none;
+	}
+}
+
+/* The new sidebar replaces the workspace page's own menu.
+   It returns while editing, where it is used to reorder and hide pages. */
+body.pui-shell #page-Workspaces:not(:has(.edit-mode)) .layout-side-section,
+body.pui-shell #page-Workspaces:not(:has(.edit-mode)) .sidebar-toggle-btn {
+	display: none !important;
+}
+
+/* Keep icons at their own size wherever a page styles svg elements */
+.pui-link svg,
+.pui-icon svg {
+	flex: 0 0 auto;
+	margin: 0 !important;
+}
+.pui-icon svg {
+	min-width: 20px;
+}
+
+/* Right to left */
+/* letter spacing breaks the joins between Arabic letters */
+html[dir="rtl"] body,
+html[dir="rtl"] body * {
+	letter-spacing: normal !important;
+}
+html[dir="rtl"] .pui-toggle svg {
+	transform: scaleX(-1);
+}
+.pui-brand span,
+.pui-link span,
+.pui-search {
+	unicode-bidi: plaintext;
+}
+html[dir="rtl"] .pui-search {
+	text-align: right;
+}
+
+/* empty spacer and heading blocks on workspaces are not cards */
+#page-Workspaces .widget.spacer,
+#page-Workspaces .widget.header {
+	background: transparent;
+	border: 0;
+}
+
+/* rows pull out 15px; on phones the page padding is only 12px */
+@media (max-width: 767.98px) {
+	.main-section .container > .row {
+		margin-inline: calc(-1 * var(--pui-gap));
+	}
+}
+
+@media (max-width: 767.98px) {
+	.main-section .layout-main.row {
+		margin-inline: calc(-1 * var(--pui-gap));
+	}
+}
+
+/* type scale for body, tables, buttons and inputs */
+body {
+	font-size: var(--pui-text-body);
+}
+.frappe-list,
+.form-grid,
+.datatable,
+.table {
+	font-size: var(--pui-text-table);
+}
+.btn,
+.form-control {
+	font-size: var(--pui-text-body);
+}
+
+/* Ctrl+G menu */
+.search-bar .awesomplete > ul {
+	min-width: min(420px, calc(100vw - 24px));
+	max-height: min(70vh, 520px);
+	padding: 6px;
+}
+.search-bar .awesomplete > ul > li {
+	padding: 0;
+	margin: 2px 0;
+	border-radius: 8px;
+}
+.search-bar .awesomplete > ul > li > a {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	column-gap: 12px;
+	min-height: 44px;
+	padding: 8px 12px;
+	border-radius: 8px;
+	text-align: start;
+	color: var(--text-color);
+	text-decoration: none;
+}
+.search-bar .awesomplete > ul > li > a br {
+	display: none;
+}
+.search-bar .awesomplete > ul > li > a .text-muted {
+	margin-inline-start: auto;
+}
+.search-bar .awesomplete > ul > li > a::before {
+	content: "";
+	width: 16px;
+	height: 16px;
+	flex: none;
+	background: currentColor;
+	-webkit-mask: var(--pui-menu-icon) center / contain no-repeat;
+	mask: var(--pui-menu-icon) center / contain no-repeat;
+	--pui-menu-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2'%3E%3Cpath d='M6 2h9l5 5v15H6zM14 2v6h6M9 13h8M9 17h8'/%3E%3C/svg%3E");
+}
+.search-bar .awesomplete > ul > li > a[href*="query-report"]::before {
+	--pui-menu-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2'%3E%3Cpath d='M3 3v18h18M8 17v-5M13 17V7M18 17v-8'/%3E%3C/svg%3E");
+}
+.search-bar .awesomplete > ul > li > a[href*="Workspaces"]::before {
+	--pui-menu-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2'%3E%3Cpath d='M3 3h7v9H3zM14 3h7v5h-7zM14 12h7v9h-7zM3 16h7v5H3z'/%3E%3C/svg%3E");
+}
+.search-bar .awesomplete > ul > li:hover > a {
+	background: var(--fg-hover-color);
+}
+.search-bar .awesomplete > ul > li[aria-selected="true"] > a {
+	background: var(--control-bg);
+	color: var(--primary);
+}
+.search-bar .awesomplete > ul > li > a:active {
+	opacity: 0.7;
+}
+@media (max-width: 767px) {
+	.search-bar .awesomplete > ul {
+		position: fixed;
+		top: 64px;
+		inset-inline: 12px;
+		min-width: 0;
+		width: auto;
+	}
+}
+
+/* one font: overrides the Arabic layout stylesheet that forces Almarai on body */
+html body,
+html body :is(button, input, select, textarea, table) {
+	font-family: var(--font-stack) !important;
+}
+
+/* Ctrl+G section headings, only for the list shown before typing (order set in shortcuts.js) */
+.search-bar input:placeholder-shown + ul > li:has(> a[href*="Workspaces"])::before,
+.search-bar input:placeholder-shown + ul > li:has(> a[href*="Workspaces"]) + li::before,
+.search-bar input:placeholder-shown + ul > li:not(:has(> a[href*="query-report"])) + li:has(> a[href*="query-report"])::before {
+	display: block;
+	padding: 10px 12px 4px;
+	font-size: var(--pui-text-label);
+	font-weight: 600;
+	color: var(--pui-muted-fg);
+	text-align: start;
+	cursor: default;
+}
+.search-bar input:placeholder-shown + ul > li:has(> a[href*="Workspaces"])::before {
+	content: "Pages";
+}
+.search-bar input:placeholder-shown + ul > li:has(> a[href*="Workspaces"]) + li::before {
+	content: "Records";
+}
+.search-bar input:placeholder-shown + ul > li:not(:has(> a[href*="query-report"])) + li:has(> a[href*="query-report"])::before {
+	content: "Reports";
+}
+html[lang="ar"] .search-bar input:placeholder-shown + ul > li:has(> a[href*="Workspaces"])::before {
+	content: "الصفحات";
+}
+html[lang="ar"] .search-bar input:placeholder-shown + ul > li:has(> a[href*="Workspaces"]) + li::before {
+	content: "السجلات";
+}
+html[lang="ar"] .search-bar input:placeholder-shown + ul > li:not(:has(> a[href*="query-report"])) + li:has(> a[href*="query-report"])::before {
+	content: "التقارير";
+}
+
+/* desk messages: top left in Arabic, top right in English, under the top bar */
+#dialog-container #alert-container,
+#alert-container {
+	position: fixed;
+	top: 76px;
+	bottom: auto;
+	right: 16px;
+	left: auto;
+	z-index: 2000;
+	max-width: calc(100vw - 24px);
+}
+html[dir="rtl"] #dialog-container #alert-container,
+html[dir="rtl"] #alert-container {
+	left: 16px;
+	right: auto;
+	text-align: right;
+}
+

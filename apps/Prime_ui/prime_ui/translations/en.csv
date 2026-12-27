@@ -1,0 +1,32 @@
+قيود اليومية,Journal Entries
+سندات الدفع والقبض,Payments and Receipts
+فواتير المشتريات (المصروفات),Purchase Invoices (Expenses)
+مطالبات المصروفات,Expense Claims
+الحسابات البنكية,Bank Accounts
+الأرباح والخسائر,Profit and Loss
+العملاء,Customers
+فواتير المبيعات (الإيرادات),Sales Invoices (Revenue)
+مستحقات العملاء,Accounts Receivable
+طلبات الدفع,Payment Requests
+المشروعات,Projects
+المهام,Tasks
+سجلات الوقت,Timesheets
+ملخص المشروعات,Project Summary
+الاشتراكات,Subscriptions
+خطط الاشتراك,Subscription Plans
+الموظفون,Employees
+الحضور,Attendance
+قسائم الراتب,Salary Slips
+العملاء المحتملون,Leads
+الفرص البيعية,Opportunities
+عروض الأسعار,Quotations
+أوامر البيع,Sales Orders
+المتابعات,Follow-ups
+المالية والمصروفات والإيرادات والبنك,"Finance, Expenses, Revenue and Bank"
+العملاء والمستحقات,Customers and Receivables
+المشروعات والدفعات,Projects and Payments
+الاشتراكات الشهرية,Monthly Subscriptions
+الموظفون والمرتبات والعمولات,"Employees, Salaries and Commissions"
+المبيعات والعملاء المحتملون والمتابعات,"Sales, Leads and Follow-ups"
+"<span class=""text-muted"">ملاحظة: إنشاء فواتير الاشتراكات تلقائيًا يتطلب تفعيل المجدول (Scheduler) وهو غير مفعّل حاليًا.</span>","<span class=""text-muted"">Note: creating subscription invoices automatically needs the scheduler, which is currently disabled.</span>"
+"<span class=""text-muted"">ملاحظة: تشغيل الرواتب وحساب العمولات يحتاجان إعدادًا لاحقًا ولم تُضف لهما اختصارات.</span>","<span class=""text-muted"">Note: running payroll and calculating commissions need more setup, so they have no shortcuts yet.</span>"

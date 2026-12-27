@@ -1,0 +1,18 @@
+# secrets, data, runtime
+/env/
+/logs/
+/config/
+/archived/
+/sites/*/
+.env
+*.pem
+*.key
+*.sql.gz
+*.tar
+*.tar.gz
+# rebuildable
+node_modules/
+__pycache__/
+*.pyc
+*.log
+*.save

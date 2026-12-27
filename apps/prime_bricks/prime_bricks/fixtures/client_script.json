@@ -1,0 +1,122 @@
+[
+ {
+  "docstatus": 0,
+  "doctype": "Client Script",
+  "dt": "Lead",
+  "enabled": 0,
+  "idx": 0,
+  "name": "AssignD",
+  "script": "frappe.ui.form.on('Lead', {\n\trefresh(frm) {\n\t\t// your code here\n\t\tif (!frappe.user.has_role('System Manager')) {\n            $('.remove-assignments').hide();\n        }\n\t}\n})",
+  "view": "Form"
+ },
+ {
+  "docstatus": 0,
+  "doctype": "Client Script",
+  "dt": "Lead",
+  "enabled": 1,
+  "idx": 0,
+  "name": "Channels",
+  "script": "frappe.ui.form.on('Lead', {\r\n    onload: function (frm) {\r\n        frm.set_query('source', function () {\r\n            return {\r\n                filters: {\r\n                    custom_enabled: 1\r\n                }\r\n            };\r\n        });\r\n    }\r\n});\r\n",
+  "view": "Form"
+ },
+ {
+  "docstatus": 0,
+  "doctype": "Client Script",
+  "dt": "Lead",
+  "enabled": 0,
+  "idx": 0,
+  "name": "History",
+  "script": "frappe.ui.form.on('Lead', {\r\n    custom_pstatus: function(frm) {\r\n        if (!frm.is_new()) {\r\n            const user = frappe.session.user;\r\n            const new_status = frm.doc.custom_pstatus;\r\n            const timestamp = frappe.datetime.now_datetime();\r\n            const new_log = `${timestamp} - ${user} changed custom_pstatus to: ${new_status}`;\r\n\r\n            let history = frm.doc.custom_status_history || '';\r\n            history += (history ? '\\n' : '') + new_log;\r\n\r\n            frm.set_value('custom_status_history', history);\r\n        }\r\n    }\r\n});\r\n",
+  "view": "Form"
+ },
+ {
+  "docstatus": 0,
+  "doctype": "Client Script",
+  "dt": "Lead",
+  "enabled": 0,
+  "idx": 0,
+  "name": "M_Number",
+  "script": "frappe.ui.form.on('Lead', {\r\n    refresh: function(frm) {\r\n        console.log(\"Lead form refreshed\");\r\n\r\n        // Validate phone numbers (basic pattern)\r\n        function isValidPhone(number) {\r\n            return /^\\+?[0-9]{7,15}$/.test(number);\r\n        }\r\n\r\n        // Filter all phone-related fields\r\n        const phoneFields = Object.keys(frm.doc).filter(field =>\r\n            field.includes('phone') || field.includes('mobile') || field.includes('whatsapp')\r\n        );\r\n\r\n        const seenNumbers = new Set(); // to prevent duplicates\r\n        let iconsHTML = '';\r\n\r\n        phoneFields.forEach(field => {\r\n            const number = frm.doc[field];\r\n\r\n            if (number && isValidPhone(number)) {\r\n                const cleanedNumber = number.replace(/\\s+/g, '');\r\n\r\n                if (seenNumbers.has(cleanedNumber)) return; // skip duplicate numbers\r\n                seenNumbers.add(cleanedNumber);\r\n\r\n                // Get the label of the field (if available)\r\n                const label = frappe.meta.get_docfield('Lead', field, frm.doc.name)?.label || field;\r\n\r\n                const callLink = `tel:${cleanedNumber}`;\r\n                const smsLink = `sms:${cleanedNumber}`;\r\n                const whatsappLink = `https://wa.me/${cleanedNumber}`;\r\n\r\n                iconsHTML += `\r\n                    <div style=\"margin-bottom: 8px;\">\r\n                        <strong>${label}:</strong> ${number}\r\n                        <span style=\"margin-left: 10px;\">\r\n                            <a href=\"${callLink}\" class=\"btn btn-default btn-xs\" title=\"Call\"><i class=\"fa fa-phone\"></i></a>\r\n                            <a href=\"${smsLink}\" class=\"btn btn-default btn-xs\" title=\"SMS\"><i class=\"fa fa-comment\"></i></a>\r\n                            <a href=\"${whatsappLink}\" class=\"btn btn-default btn-xs\" title=\"WhatsApp\" target=\"_blank\"><i class=\"fa fa-whatsapp\"></i></a>\r\n                        </span>\r\n                    </div>\r\n                `;\r\n            }\r\n        });\r\n\r\n        // Inject into the HTML field \"mobile_no_icons\"\r\n        if (frm.fields_dict.custom_mobile_no_icons) {\r\n            frm.fields_dict.custom_mobile_no_icons.$wrapper.html(\r\n                iconsHTML || `<i>No valid contact numbers found.</i>`\r\n            );\r\n        }\r\n    }\r\n});\r\n",
+  "view": "Form"
+ },
+ {
+  "docstatus": 0,
+  "doctype": "Client Script",
+  "dt": "Lead",
+  "enabled": 0,
+  "idx": 0,
+  "name": "Number",
+  "script": "frappe.ui.form.on('Lead', {\r\n    refresh: function(frm) {\r\n        console.log(\"Lead form refreshed\");\r\n\r\n        const mobile_no = frm.doc.mobile_no;\r\n\r\n        function isValidPhone(number) {\r\n            return /^\\+?[0-9]{7,15}$/.test(number);\r\n        }\r\n\r\n        if (mobile_no && isValidPhone(mobile_no)) {\r\n            const callLink = `tel:${mobile_no}`;\r\n            const smsLink = `sms:${mobile_no}`;\r\n            const whatsappLink = `https://wa.me/${mobile_no.replace(/\\s/g, '')}`;\r\n\r\n            const iconsHTML = `\r\n                <div class=\"field-actions\" style=\"margin-top: 10px;\">\r\n                    <a href=\"${callLink}\" class=\"btn btn-default btn-xs\" title=\"Call\">\r\n                        <i class=\"fa fa-phone\"></i>\r\n                    </a>\r\n                    <a href=\"${smsLink}\" class=\"btn btn-default btn-xs\" title=\"Send SMS\">\r\n                        <i class=\"fa fa-comment\"></i>\r\n                    </a>\r\n                    <a href=\"${whatsappLink}\" target=\"_blank\" class=\"btn btn-default btn-xs\" title=\"WhatsApp\">\r\n                        <i class=\"fa fa-whatsapp\"></i>\r\n                    </a>\r\n                </div>\r\n            `;\r\n\r\n            if (frm.fields_dict.mobile_no_icons) {\r\n                console.log(\"Injecting icons into mobile_no_icons\");\r\n                frm.fields_dict.mobile_no_icons.$wrapper.html(iconsHTML);\r\n            }\r\n        } else {\r\n            if (frm.fields_dict.mobile_no_icons) {\r\n                frm.fields_dict.mobile_no_icons.$wrapper.html('');\r\n            }\r\n        }\r\n    }\r\n});\r\n",
+  "view": "Form"
+ },
+ {
+  "docstatus": 0,
+  "doctype": "Client Script",
+  "dt": "Lead",
+  "enabled": 0,
+  "idx": 0,
+  "name": "assign",
+  "script": "frappe.ui.form.on('Lead', {\r\n    refresh: function(frm) {\r\n        // Check if the current logged-in user has the 'CRM User' role\r\n        if (frappe.user.has_role('CRM User')) {\r\n            // If yes, hide the 'Assign To' section in the sidebar\r\n            frm.page.sidebar.find('.assign-to').hide();\r\n\r\n            // And hide the 'Share' button in the page menu\r\n            frm.page.menu.find('a[data-label=\"Share\"]').parent().hide();\r\n        }\r\n    }\r\n});",
+  "view": "Form"
+ },
+ {
+  "docstatus": 0,
+  "doctype": "Client Script",
+  "dt": "Lead",
+  "enabled": 1,
+  "idx": 0,
+  "name": "dynamic",
+  "script": "frappe.ui.form.on('Lead', {\r\n    refresh: function(frm) {\r\n        console.log(\"Lead form refreshed\");\r\n\r\n        // Reusable function to validate and generate contact icons\r\n        function generateContactIcons(number, label) {\r\n            const cleanedNumber = number.replace(/\\s+/g, '');\r\n            if (!cleanedNumber || !/^\\+?[0-9]{7,15}$/.test(cleanedNumber)) {\r\n                return '';\r\n            }\r\n\r\n            \r\n            const callLink = `tel:${cleanedNumber}`;\r\n            const smsLink = `sms:${cleanedNumber}`;\r\n            const whatsappLink = `https://wa.me/${cleanedNumber}`;\r\n\r\n            return `\r\n                <div class=\"field-actions\" style=\"margin-bottom: 10px;\">\r\n                    <a href=\"${callLink}\" class=\"btn btn-default btn-xs\" title=\"Call\">\r\n                        <i class=\"fa fa-phone\"></i>\r\n                    </a>\r\n                    <a href=\"${smsLink}\" class=\"btn btn-default btn-xs\" title=\"Send SMS\">\r\n                        <i class=\"fa fa-comment\"></i>\r\n                    </a>\r\n                    <a href=\"${whatsappLink}\" target=\"_blank\" class=\"btn btn-default btn-xs\" title=\"WhatsApp\">\r\n                        <i class=\"fa fa-whatsapp\"></i>\r\n                    </a>\r\n                </div>\r\n            `;\r\n        }\r\n\r\n        // List of fields with mapping to their icon HTML fields\r\n        const contactFields = [\r\n            { number_field: frm.doc.mobile_no, label: 'Mobile No', icon_field: 'custom_mobile' },\r\n            { number_field: frm.doc.phone, label: 'Phone', icon_field: 'custom_phon' },\r\n            { number_field: frm.doc.whatsapp_no, label: 'WhatsApp', icon_field: 'custom_whats' }\r\n        ];\r\n\r\n        // Loop through each contact field and inject icons into its matching HTML field\r\n        for (const { number_field, label, icon_field } of contactFields) {\r\n            const number =number_field;\r\n            const iconsHTML = generateContactIcons(number, label);\r\n\r\n            if (frm.fields_dict[icon_field]) {\r\n                frm.fields_dict[icon_field].$wrapper.html(\r\n                    iconsHTML || `<i>No valid ${label} number found.</i>`\r\n                );\r\n            }\r\n        }\r\n    }\r\n});\r\n",
+  "view": "Form"
+ },
+ {
+  "docstatus": 0,
+  "doctype": "Client Script",
+  "dt": "Status",
+  "enabled": 0,
+  "idx": 0,
+  "name": "enabled",
+  "script": "frappe.ui.form.on('Status', {\n\trefresh(frm) {\n\t\t// your code here\n\t\t if (!frm.doc.enabled) {\n            frm.set_read_only();\n            frappe.msgprint(__('This Lead is disabled.'));\n        }\n\t}\n})",
+  "view": "Form"
+ },
+ {
+  "docstatus": 0,
+  "doctype": "Client Script",
+  "dt": "Sales Invoice",
+  "enabled": 1,
+  "idx": 0,
+  "name": "fetch",
+  "script": "frappe.ui.form.on('Sales Invoice', {\r\n    refresh(frm) {\r\n        // لما يتم تحميل أو تحديث الفورم، نحدّد الفلترة لحقل Customer\r\n        frm.set_query('customer', function() {\r\n            if (frm.doc.custom_customer_type) {\r\n                return {\r\n                    filters: {\r\n                        customer_group: frm.doc.custom_customer_type\r\n                    }\r\n                };\r\n            } else {\r\n                // لو مفيش نوع كاستمر محدد، رجّع كل العملاء\r\n                return {};\r\n            }\r\n        });\r\n    },\r\n\r\n    custom_customer_type(frm) {\r\n        // لما المستخدم يغيّر نوع الكاستمر، نحدّث فلترة الـ Customer\r\n        frm.set_query('customer', function() {\r\n            return {\r\n                filters: {\r\n                    customer_group: frm.doc.custom_customer_type\r\n                }\r\n            };\r\n        });\r\n    }\r\n});\r\n",
+  "view": "Form"
+ },
+ {
+  "docstatus": 0,
+  "doctype": "Client Script",
+  "dt": "Lead",
+  "enabled": 0,
+  "idx": 0,
+  "name": "mapping",
+  "script": "function update_fstatus(frm) {\r\n    if (['a', 'b'].includes(frm.doc.status)) {\r\n        frm.set_value('fstatus', 'g');\r\n    } else if (['c', 'd'].includes(frm.doc.status)) {\r\n        frm.set_value('fstatus', 'h');\r\n    } else if (['e', 'f'].includes(frm.doc.status)) {\r\n        frm.set_value('fstatus', 'i');\r\n    } else {\r\n        frm.set_value('fstatus', '');\r\n    }\r\n}\r\n\r\nfrappe.ui.form.on('Lead', {\r\n    onload: function(frm) {\r\n        update_fstatus(frm);\r\n    },\r\n    status: function(frm) {\r\n        update_fstatus(frm);\r\n    }\r\n});\r\n",
+  "view": "Form"
+ },
+ {
+  "docstatus": 0,
+  "doctype": "Client Script",
+  "dt": "Item",
+  "enabled": 1,
+  "idx": 0,
+  "name": "page",
+  "script": "frappe.ui.form.on('Item', {\r\n    refresh: function(frm) {\r\n\r\n        // زر لترقيم جميع Items بدون رقم\r\n        frm.add_custom_button('Number Existing Items', async function() {\r\n            let items = await frappe.db.get_list('Item', {\r\n                filters: { custom_item_number: ['=', null] },\r\n                fields: ['name'],\r\n                order_by: 'creation asc'\r\n            });\r\n\r\n            if (items.length === 0) {\r\n                frappe.msgprint('No items to number.');\r\n                return;\r\n            }\r\n\r\n            // جلب آخر رقم موجود\r\n            let last_number_result = await frappe.db.get_value('Item', {}, 'MAX(custom_item_number)');\r\n            let number = last_number_result ? last_number_result : 1;\r\n\r\n            for (let item of items) {\r\n                await frappe.db.set_value('Item', item.name, 'custom_item_number', number);\r\n                number++;\r\n            }\r\n\r\n            frappe.msgprint(`${items.length} items numbered successfully!`);\r\n        });\r\n\r\n        // زر لجلب Items بين رقمين\r\n        frm.add_custom_button('Filter Items by Number', async function() {\r\n            let start_number = frm.doc.custom_start_number;\r\n            let end_number = frm.doc.custom_end_number;\r\n\r\n            if (!start_number || !end_number) {\r\n                frappe.msgprint('Please enter both Start Number and End Number.');\r\n                return;\r\n            }\r\n\r\n            if (start_number > end_number) {\r\n                frappe.msgprint('Start Number should be less than or equal to End Number.');\r\n                return;\r\n            }\r\n\r\n            let items = await frappe.db.get_list('Item', {\r\n                filters: [\r\n                    ['custom_item_number', '>=', start_number],\r\n                    ['custom_item_number', '<=', end_number]\r\n                ],\r\n                fields: ['name', 'custom_item_number', 'item_name', 'item_group'],\r\n                order_by: 'custom_item_number asc'\r\n            });\r\n\r\n            if (items.length > 0) {\r\n                let result = items.map(i => `${i.custom_item_number}: ${i.item_name} (${i.item_group})`).join('<br>');\r\n                frappe.msgprint(`Found ${items.length} items:<br>${result}`);\r\n            } else {\r\n                frappe.msgprint('No items found in this range.');\r\n            }\r\n        });\r\n    },\r\n\r\n    before_save: async function(frm) {\r\n        // Auto increment لأي Item جديد\r\n        if (!frm.doc.custom_item_number) {\r\n            let last_item = await frappe.db.get_list('Item', {\r\n                fields: ['custom_item_number'],\r\n                order_by: 'custom_item_number desc',\r\n                limit: 1\r\n            });\r\n\r\n            if (last_item.length > 0 && last_item[0].custom_item_number) {\r\n                frm.set_value('custom_item_number', last_item[0].custom_item_number + 1);\r\n            } else {\r\n                frm.set_value('custom_item_number', 1);\r\n            }\r\n        }\r\n    }\r\n});\r\n",
+  "view": "Form"
+ },
+ {
+  "docstatus": 0,
+  "doctype": "Client Script",
+  "dt": "Lead Source",
+  "enabled": 0,
+  "idx": 0,
+  "name": "source Enabled",
+  "script": "frappe.ui.form.on('Lead Source', {\n\trefresh(frm) {\n\t\t// your code here\n\t\t if (!frm.doc.custom_enabled) {\n            frm.set_read_only();\n            frappe.msgprint(__('This Lead is disabled.'));\n        }\n\t}\n})",
+  "view": "Form"
+ }
+]
