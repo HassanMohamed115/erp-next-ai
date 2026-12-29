@@ -1,6 +1,8 @@
 // The assistant: a full page at /app/ai-assistant. All permission checks happen on the server; this file only
 // shows results.
 
+import { render_file, render_table } from "./report_cards";
+
 const PAGE = "ai-assistant";
 const BUSY = ["Queued", "Running"];
 const SPARK = `<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M10 3.5c.5 4.3 2.7 6.5 7 7-4.3.5-6.5 2.7-7 7-.5-4.3-2.7-6.5-7-7 4.3-.5 6.5-2.7 7-7z"/><path d="M18.5 2.5c.2 1.7 1 2.5 2.7 2.7-1.7.2-2.5 1-2.7 2.7-.2-1.7-1-2.5-2.7-2.7 1.7-.2 2.5-1 2.7-2.7zM18 15.5c.2 1.9 1.1 2.8 3 3-1.9.2-2.8 1.1-3 3-.2-1.9-1.1-2.8-3-3 1.9-.2 2.8-1.1 3-3z"/></svg>`;
@@ -286,6 +288,8 @@ class PrimeAI {
 		if (display.steps) {
 			$(`<div class="prime-ai-steps text-muted"></div>`).text(display.steps.join(" · ")).appendTo(row);
 		}
+		if (display.table) render_table(row, display.table);
+		if (display.file) render_file(row, display.file);
 		if (row.contents().length) row.appendTo(this.body);
 		this.scroll();
 	}

@@ -10,7 +10,7 @@ It cannot change anything.
    - local Docker: `ANTHROPIC_API_KEY=...` in `docker-dev/.env`, then `docker compose up -d`
    - server: `anthropic_api_key` in `site_config.json`
 2. The assistant is on after installation, for System Managers only. Open **AI Settings** to add roles, review the
-   record types, or turn it off.
+   record types and reports, or turn it off.
 
 On a server, add `"workers": {"ai": {"timeout": 900}}` to `common_site_config.json` and run a worker for
 the `ai` queue. Without it, requests use the `long` queue.
@@ -39,6 +39,7 @@ Every model call and its cost is kept in **AI Usage Log**.
 
 - **Another record type**: add a row in AI Settings.
 - **Another model**: add it to `prime_ai/model_config.py`, including its prices. No screen shows or changes it.
+- **Another report**: add a row in AI Settings and list its filters, one per line, like the existing ones.
 - **Another AI company**: install its LangChain package and add a function next to `claude` and `openai` in
   `agent/providers.py`. Check how it reports refusals, cut-off answers and token counts.
 - **A tool's description or arguments**: older Claude chats then lose the private reasoning behind earlier answers.

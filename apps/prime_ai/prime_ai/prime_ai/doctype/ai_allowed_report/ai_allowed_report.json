@@ -1,0 +1,51 @@
+{
+ "actions": [],
+ "creation": "2026-12-23 12:00:00.000000",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "report",
+  "max_rows",
+  "filters"
+ ],
+ "fields": [
+  {
+   "columns": 3,
+   "fieldname": "report",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Report",
+   "options": "Report",
+   "reqd": 1
+  },
+  {
+   "columns": 3,
+   "default": "50",
+   "description": "The user still sees the full table.",
+   "fieldname": "max_rows",
+   "fieldtype": "Int",
+   "in_list_view": 1,
+   "label": "Rows Sent to AI"
+  },
+  {
+   "columns": 3,
+   "description": "One per line, for example: company: Link Company, required = own company. Types: Date, Link, List, Select, Check, Data.",
+   "fieldname": "filters",
+   "fieldtype": "Small Text",
+   "in_list_view": 1,
+   "label": "Filters"
+  }
+ ],
+ "istable": 1,
+ "links": [],
+ "modified": "2026-12-23 12:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Prime AI",
+ "name": "AI Allowed Report",
+ "owner": "Administrator",
+ "permissions": [],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": []
+}

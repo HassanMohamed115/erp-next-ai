@@ -15,6 +15,7 @@
   "sb_access",
   "allowed_roles",
   "allowed_doctypes",
+  "allowed_reports",
   "sb_prompt",
   "extra_instructions"
  ],
@@ -81,6 +82,12 @@
    "fieldtype": "Table",
    "label": "Allowed Record Types",
    "options": "AI Allowed DocType"
+  },
+  {
+   "fieldname": "allowed_reports",
+   "fieldtype": "Table",
+   "label": "Allowed Reports",
+   "options": "AI Allowed Report"
   },
   {
    "fieldname": "sb_prompt",
