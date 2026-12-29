@@ -34,7 +34,7 @@
    "fieldtype": "Select",
    "in_list_view": 1,
    "label": "Role",
-   "options": "user\nassistant\ntool",
+   "options": "user\nassistant\ntool\ncard",
    "read_only": 1
   },
   {

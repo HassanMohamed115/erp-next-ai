@@ -6,7 +6,7 @@ import frappe
 from frappe import _
 from frappe.utils import cint, now_datetime, time_diff_in_seconds
 
-from prime_ai import maintenance, policy, render
+from prime_ai import actions, maintenance, policy, render
 
 MAX_MESSAGE = 8000
 BUSY = ("Queued", "Running")
@@ -64,8 +64,10 @@ def send_message(text: str, conversation: str | None = None, page: str | dict | 
 		).insert(ignore_permissions=True)
 
 	moved_on = "The user moved on before this was finished."
+	actions.reject_all(chat.name, _("You continued the chat without deciding."))
 	for call in history.open_calls(history.load(chat.name)):
-		result = {"cancelled": moved_on}
+		action = actions.for_call(chat.name, call["id"])
+		result = actions.result(action) if action else {"cancelled": moved_on}
 		history.add_result(chat.name, call, registry.to_text(result))
 	history.add_user(chat.name, prompt.user_message(text, clean_page(page)), text)
 	loop.start(chat.name)
@@ -130,12 +132,61 @@ def get_conversation(conversation: str, message: str | None = None, after: int =
 				"role": r.role,
 				"text": r.text if r.role == "user" else None,
 				"html": render.to_html(r.text) if r.role == "assistant" else None,
-				"display": json.loads(r.display) if r.display else None,
+				"display": show(json.loads(r.display)) if r.display else None,
 			}
 			for r in rows
 			if r.text or r.display
 		],
 	}
+
+
+def show(display: dict) -> dict:
+	return {"action": actions.view(display["action"])} if "action" in display else display
+
+
+@frappe.whitelist()
+def get_action(action: str):
+	if frappe.db.get_value("AI Action", str(action), "user") != frappe.session.user:
+		frappe.throw(_("Proposal not found."), frappe.DoesNotExistError)
+	return actions.view(str(action))
+
+
+@frappe.whitelist(methods=["POST"])
+def approve_action(action: str):
+	policy.check_access()
+	return resume(actions.approve(action))
+
+
+@frappe.whitelist(methods=["POST"])
+def reject_action(action: str, reason: str | None = None):
+	policy.check_access()
+	# Without a reason there is nothing for the AI to answer, so it is not called.
+	return resume(actions.reject(action, reason), call_ai=bool((reason or "").strip()))
+
+
+@frappe.whitelist(methods=["POST"])
+def edit_action(action: str):
+	"""Close the proposal and hand its values to the browser, where the user finishes the normal form."""
+	policy.check_access()
+	doc = actions.lock(action)
+	if doc.status != "Pending":
+		frappe.throw(_("This proposal is no longer open."))
+	actions.close(doc, "Rejected", _("You chose to finish it in the form."))
+	return {"status": resume(doc, call_ai=False), **json.loads(doc.payload)}
+
+
+def resume(action, call_ai: bool = True) -> str | None:
+	"""Continue the chat once nothing is waiting any more. The chat is already locked."""
+	from prime_ai.agent import loop
+
+	status = frappe.db.get_value("AI Conversation", action.conversation, "status", for_update=True)
+	if status != "Waiting for Approval" or actions.pending(action.conversation):
+		return status
+	if call_ai:
+		loop.start(action.conversation)
+		return "Queued"
+	loop.set_status(action.conversation, "Idle")
+	return "Idle"
 
 
 @frappe.whitelist(methods=["POST"])

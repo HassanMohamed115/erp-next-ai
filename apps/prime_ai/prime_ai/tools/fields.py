@@ -1,4 +1,4 @@
-"""Which fields the current user may see or filter on."""
+"""Which fields the current user may see, filter on, or set."""
 
 import frappe
 from frappe.model import no_value_fields, table_fields
@@ -25,6 +25,15 @@ def readable(doctype: str, parent: str | None = None) -> dict:
 		and df.fieldtype not in HIDDEN_FIELDTYPES
 		and (df.fieldtype not in no_value_fields or df.fieldtype in table_fields)
 		and not df.is_virtual
+	}
+
+
+def writable(doctype: str, parent: str | None = None) -> dict:
+	allowed = levels(parent or doctype, "write") | levels(parent or doctype, "create")
+	return {
+		name: df
+		for name, df in readable(doctype, parent).items()
+		if df.permlevel in allowed and not df.read_only and not df.hidden
 	}
 
 

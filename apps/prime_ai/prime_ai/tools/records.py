@@ -4,7 +4,7 @@ from frappe.model import table_fields
 from frappe.utils import cint
 
 from prime_ai import policy
-from prime_ai.tools.fields import STANDARD, check_column, readable
+from prime_ai.tools.fields import STANDARD, check_column, readable, writable
 from prime_ai.tools.registry import ToolError, array, integer, obj, text, tool
 
 MAX_ROWS = 50
@@ -45,20 +45,23 @@ def clean(value):
 
 
 @tool(
-	"List the record types you can read.",
+	"List the record types you can use, with what you may do with each one.",
 	label="Checking available record types",
 )
 def find_doctype():
+	can = {a: set(policy.allowed_doctypes(a)) for a in ("read", "create", "update")}
+	permission = {"read": "read", "create": "create", "update": "write"}
 	types = []
 	for doctype in policy.allowed_doctypes("read"):
-		if frappe.has_permission(doctype, "read"):
-			types.append({"doctype": doctype, "label": _(doctype)})
+		actions = [a for a in can if doctype in can[a] and frappe.has_permission(doctype, permission[a])]
+		if actions:
+			types.append({"doctype": doctype, "label": _(doctype), "can": actions})
 	return {"record_types": types}
 
 
 @tool(
-	"Show the fields of a record type: names, types, options and which are required. "
-	"Call this before filtering on fields you have not seen.",
+	"Show the fields of a record type: names, types, options, which are required and which you may set. "
+	"Call this before filtering on or setting fields you have not seen.",
 	label="Reading the form layout",
 	doctype=text("Record type, exactly as returned by find_doctype"),
 )
@@ -68,6 +71,7 @@ def describe_doctype(doctype):
 
 
 def describe(doctype, parent=None):
+	settable = writable(doctype, parent)
 	fields = []
 	for name, df in readable(doctype, parent).items():
 		row = {"field": name, "label": _(df.label or name), "type": df.fieldtype}
@@ -75,6 +79,8 @@ def describe(doctype, parent=None):
 			row["columns"] = describe(df.options, parent or doctype)
 		elif df.options and df.fieldtype in ("Link", "Select", "Dynamic Link"):
 			row["options"] = df.options.split("\n") if df.fieldtype == "Select" else df.options
+		if name in settable:
+			row["can_set"] = True
 		if df.reqd:
 			row["required"] = True
 		fields.append(row)

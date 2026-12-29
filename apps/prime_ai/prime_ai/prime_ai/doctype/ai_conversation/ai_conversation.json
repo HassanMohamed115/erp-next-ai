@@ -26,7 +26,7 @@
    "fieldtype": "Select",
    "in_list_view": 1,
    "label": "Status",
-   "options": "Idle\nQueued\nRunning\nFailed",
+   "options": "Idle\nQueued\nRunning\nWaiting for Approval\nFailed",
    "read_only": 1
   },
   {

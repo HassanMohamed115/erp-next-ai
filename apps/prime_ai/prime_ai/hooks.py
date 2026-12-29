@@ -14,4 +14,5 @@ after_install = "prime_ai.install.after_install"
 
 scheduler_events = {
 	"daily": ["prime_ai.maintenance.delete_old_conversations"],
+	"hourly": ["prime_ai.maintenance.expire_old_actions"],
 }

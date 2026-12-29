@@ -6,7 +6,9 @@
  "engine": "InnoDB",
  "field_order": [
   "document_type",
-  "allow_read"
+  "allow_read",
+  "allow_create",
+  "allow_update"
  ],
  "fields": [
   {
@@ -25,6 +27,20 @@
    "fieldtype": "Check",
    "in_list_view": 1,
    "label": "Read"
+  },
+  {
+   "columns": 2,
+   "fieldname": "allow_create",
+   "fieldtype": "Check",
+   "in_list_view": 1,
+   "label": "Create"
+  },
+  {
+   "columns": 2,
+   "fieldname": "allow_update",
+   "fieldtype": "Check",
+   "in_list_view": 1,
+   "label": "Update"
   }
  ],
  "istable": 1,

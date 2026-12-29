@@ -1,7 +1,7 @@
 # Prime AI
 
-AI assistant inside ERPNext Desk. It finds, reads and summarizes records with the logged-in user's own permissions.
-It cannot change anything.
+AI assistant inside ERPNext Desk. It acts with the logged-in user's own permissions, and changes a
+record only after that user approves the proposal.
 
 ## Set up
 
@@ -33,11 +33,19 @@ The next request uses the new model, in existing chats as well. The earlier mess
 then sent to the new provider. **AI Usage Log** shows which model answered. If the assistant says it is not set
 up correctly, **Error Log** names the missing key or the wrong value.
 
-Every model call and its cost is kept in **AI Usage Log**.
+## How a change is saved
+
+1. The AI calls `propose_create` or `propose_update`. These only build a preview; they cannot save.
+2. The user sees a card with every value, old and new, and what approving will cause.
+3. **Approve** runs the stored proposal once, with the user's permissions checked again. **Edit** opens the
+   normal form pre-filled. **Reject** closes it. Proposals expire, and only the same user can decide.
+
+Every proposal and decision is kept in **AI Action**; every model call and its cost in **AI Usage Log**.
 
 ## Common changes
 
-- **Another record type**: add a row in AI Settings.
+- **Another record type**: add a row in AI Settings. If its form has rules that exist only in a client
+  script, repeat them in `rules.py`, because the assistant saves on the server.
 - **Another model**: add it to `prime_ai/model_config.py`, including its prices. No screen shows or changes it.
 - **Another AI company**: install its LangChain package and add a function next to `claude` and `openai` in
   `agent/providers.py`. Check how it reports refusals, cut-off answers and token counts.
@@ -59,6 +67,8 @@ The page knows which record or list the user came from, so "this invoice" works 
 | `model_config.py` | The models to choose from, the default, and their prices |
 | `policy.py` | What the assistant may touch: blocked types, allowed lists, budget |
 | `tools/` | The only functions the AI can call |
+| `rules.py` | Form rules and side effects of this company's record types |
+| `actions.py` | Approval of proposals: locking, expiry, saving once |
 | `agent/` | Conversation loop and the model connection. The only folder that may import LangChain |
 | `api.py` | Endpoints used by the assistant page |
 | `tests/` | Run with `bench --site <test site> run-tests --app prime_ai`. Use a throwaway site: the tests save records |

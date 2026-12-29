@@ -1,5 +1,6 @@
 // The assistant: a full page at /app/ai-assistant. All permission checks happen on the server; this file only
 // shows results.
+import { render_action } from "./action_card";
 
 const PAGE = "ai-assistant";
 const BUSY = ["Queued", "Running"];
@@ -87,7 +88,7 @@ class PrimeAI {
 	relabel() {
 		const name = (selector, text) => this.root.find(selector).attr({ title: text, "aria-label": text });
 		this.root.attr("aria-label", __("AI Assistant"));
-		const placeholder = __("Ask about your data…");
+		const placeholder = __("Ask about your data, or ask for a new record…");
 		this.input.attr({ placeholder, "aria-label": placeholder }).trigger("change");
 		this.root.find('[data-do="new"]').text(__("New chat"));
 		this.root.find('[data-do="history"]').text(__("Chats"));
@@ -121,10 +122,11 @@ class PrimeAI {
 		const examples = [
 			__("How many open leads do we have, by source?"),
 			__("Show unpaid sales invoices from this month"),
+			__("Create a new lead"),
 		];
 		const welcome = $(`<div class="prime-ai-welcome"><h1></h1><p class="text-muted"></p></div>`).appendTo(this.body);
 		welcome.find("h1").text(__("How can I help you?"));
-		welcome.find("p").text(__("I can find records and answer questions about your data."));
+		welcome.find("p").text(__("I can find records, answer questions about your data, and prepare new records for your approval."));
 		this.set_empty(true);
 		for (const text of examples) {
 			$(`<button type="button" class="btn btn-default btn-sm" dir="auto"></button>`)
@@ -196,6 +198,7 @@ class PrimeAI {
 			const sent = await call("send_message", { text, conversation: this.conversation, page: opened_from });
 			if (!this.conversation) this.title.text(text.slice(0, 80));
 			this.conversation = sent.conversation;
+			this.body.find(".prime-ai-card.pending").each((_i, card) => $(card).trigger("refresh"));
 		} catch (e) {
 			// Frappe already shows the server's message
 			this.body.find(".prime-ai-message.user").last().remove();
@@ -249,7 +252,9 @@ class PrimeAI {
 		this.busy = BUSY.includes(status);
 		this.root.find('[type="submit"]').prop("hidden", this.busy);
 		this.root.find('[data-do="stop"]').prop("hidden", !this.busy);
-		this.show_progress(this.busy ? __("Thinking…") : "");
+		this.show_progress(
+			this.busy ? __("Thinking…") : status === "Waiting for Approval" ? __("Waiting for your approval") : ""
+		);
 		if (!this.busy) this.clear_draft();
 		this.body.find(".prime-ai-error").remove();
 		if (status === "Failed") {
@@ -278,11 +283,12 @@ class PrimeAI {
 		if (message.role === "user" && message.name) this.body.find(".prime-ai-message.user:not([data-name])").remove();
 		if (message.role === "assistant") this.clear_draft();
 		const row = $(`<div class="prime-ai-message" dir="auto"></div>`);
-		row.addClass(message.role);
+		if (message.role !== "card") row.addClass(message.role); // "card" is a Bootstrap class, white in dark mode
 		if (message.name) row.attr({ "data-name": message.name, "data-seq": message.seq });
 		if (message.role === "user") row.text(message.text);
 		else if (message.html) row.html(message.html); // cleaned on the server
 		const display = message.display || {};
+		if (display.action) render_action(row, display.action, this);
 		if (display.steps) {
 			$(`<div class="prime-ai-steps text-muted"></div>`).text(display.steps.join(" · ")).appendTo(row);
 		}

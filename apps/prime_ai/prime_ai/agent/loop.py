@@ -1,7 +1,7 @@
 """Runs one request in a background job.
 
 The next step is always worked out from the saved messages, and every step is committed. A job that is
-retried therefore continues where it stopped and repeats nothing.
+retried or resumed after an approval therefore continues where it stopped and repeats nothing.
 """
 
 import time
@@ -13,7 +13,7 @@ from langchain_core.messages import message_chunk_to_message
 from langsmith import tracing_context
 from rq.timeouts import JobTimeoutException
 
-from prime_ai import policy
+from prime_ai import actions, policy
 from prime_ai.agent import history, providers
 from prime_ai.tools import registry
 
@@ -78,7 +78,10 @@ def advance(chat) -> str:
 
 	for _step in range(cint(settings.max_steps) or 15):
 		policy.check_access()
-		run_open_calls(chat)
+		if run_open_calls(chat):
+			if wait_for_user(chat):
+				return "Waiting for Approval"
+			continue
 		policy.check_budget(chat.owner)
 		model = model or providers.get_model()
 		message = ask(chat, model, deadline)
@@ -125,21 +128,52 @@ def ask(chat, model, deadline):
 	return message_chunk_to_message(full)
 
 
-def run_open_calls(chat):
-	"""Answer the tool calls that are still open."""
+def run_open_calls(chat) -> bool:
+	"""Answer the tool calls that are still open. True when at least one waits for the user."""
+	waiting = False
+	frappe.db.commit()  # see decisions made in other requests
 	for call in history.open_calls(history.load(chat.name)):
 		if stop_requested(chat):
 			raise Stopped
+		if action := actions.for_call(chat.name, call["id"]):
+			if action.status == "Pending":
+				waiting = True
+			else:
+				history.add_result(chat.name, call, registry.to_text(actions.result(action)))
+				frappe.db.commit()
+			continue
 		publish(chat, "step", label=label(call["name"]))
 		if call.get("invalid"):
 			result = {"error": f"The arguments were not valid: {call['invalid']}. Try again."}
 		else:
 			result = registry.run(call["name"], call["args"] or {})
+		if proposal := result.pop("_proposal", None):
+			try:
+				card = history.add_card(chat.name, actions.propose(chat.name, call, proposal))
+			except registry.ToolError as e:
+				result = {"error": str(e)}
+			else:
+				frappe.db.commit()
+				publish(chat, "message", name=card)
+				waiting = True
+				continue
 		display = result.pop("_display", None)  # for the user only
 		name = history.add_result(chat.name, call, registry.to_text(result), display)
 		frappe.db.commit()
 		if display:
 			publish(chat, "message", name=name)
+	return waiting
+
+
+def wait_for_user(chat) -> bool:
+	"""Pause the chat, unless the user decided on every proposal while we were still working."""
+	frappe.db.commit()
+	frappe.db.get_value("AI Conversation", chat.name, "name", for_update=True)
+	waiting = bool(actions.pending(chat.name))
+	if waiting:
+		set_status(chat.name, "Waiting for Approval")
+	frappe.db.commit()
+	return waiting
 
 
 def label(tool: str) -> str:

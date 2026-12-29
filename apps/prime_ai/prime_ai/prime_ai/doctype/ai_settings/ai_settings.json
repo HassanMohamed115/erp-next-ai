@@ -12,6 +12,7 @@
   "max_steps",
   "max_runtime_seconds",
   "cb2",
+  "approval_minutes",
   "sb_access",
   "allowed_roles",
   "allowed_doctypes",
@@ -38,7 +39,7 @@
   },
   {
    "default": "90",
-   "description": "0 keeps chats forever. The usage log is always kept.",
+   "description": "0 keeps chats forever. The action log is always kept.",
    "fieldname": "retention_days",
    "fieldtype": "Int",
    "label": "Delete Chats After (Days)"
@@ -63,6 +64,12 @@
   {
    "fieldname": "cb2",
    "fieldtype": "Column Break"
+  },
+  {
+   "default": "30",
+   "fieldname": "approval_minutes",
+   "fieldtype": "Int",
+   "label": "Proposals Expire After (Minutes)"
   },
   {
    "fieldname": "sb_access",

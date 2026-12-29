@@ -14,6 +14,11 @@ from langchain_core.messages import (
 )
 
 
+def add_card(conversation: str, action: str) -> str:
+	"""An approval card. Shown to the user, never sent to the AI."""
+	return insert(conversation, "card", display={"action": action})
+
+
 def add(conversation: str, message: BaseMessage, text: str = "", display: dict | None = None) -> str:
 	role = {"human": "user", "ai": "assistant", "tool": "tool"}[message.type]
 	payload = json.dumps(message_to_dict(message), ensure_ascii=False, default=str)

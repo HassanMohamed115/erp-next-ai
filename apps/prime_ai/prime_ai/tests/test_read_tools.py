@@ -47,7 +47,7 @@ class TestReadTools(FrappeTestCase):
 	# --- blocked records
 	def test_protected_types_are_refused_even_for_administrator(self):
 		for doctype in ("User", "Role", "Server Script", "Client Script", "Custom Field", "System Settings",
-			"System Console", "Custom DocPerm", "File", "Report", "Webhook"):
+			"System Console", "Custom DocPerm", "AI Action", "File", "Report", "Webhook"):
 			with self.subTest(doctype):
 				self.assertRaises(frappe.ValidationError, allow, doctype)
 				self.assertIn("error", search(doctype))
