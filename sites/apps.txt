@@ -5,4 +5,5 @@ hrms
 cargo_management
 erpnext_arabic_layout
 prime_bricks
+prime_ai
 prime_ui

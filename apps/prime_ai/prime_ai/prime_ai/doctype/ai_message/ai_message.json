@@ -1,0 +1,86 @@
+{
+ "actions": [],
+ "autoname": "hash",
+ "creation": "2026-12-23 12:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "conversation",
+  "seq",
+  "role",
+  "text",
+  "payload",
+  "display",
+  "tool_call_id"
+ ],
+ "fields": [
+  {
+   "fieldname": "conversation",
+   "fieldtype": "Link",
+   "label": "Conversation",
+   "options": "AI Conversation",
+   "read_only": 1,
+   "reqd": 1,
+   "search_index": 1
+  },
+  {
+   "fieldname": "seq",
+   "fieldtype": "Int",
+   "label": "Sequence",
+   "read_only": 1
+  },
+  {
+   "fieldname": "role",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "label": "Role",
+   "options": "user\nassistant\ntool",
+   "read_only": 1
+  },
+  {
+   "fieldname": "text",
+   "fieldtype": "Long Text",
+   "in_list_view": 1,
+   "label": "Text",
+   "read_only": 1
+  },
+  {
+   "fieldname": "payload",
+   "fieldtype": "Long Text",
+   "hidden": 1,
+   "label": "Payload",
+   "read_only": 1
+  },
+  {
+   "fieldname": "display",
+   "fieldtype": "Long Text",
+   "hidden": 1,
+   "label": "Display",
+   "read_only": 1
+  },
+  {
+   "fieldname": "tool_call_id",
+   "fieldtype": "Data",
+   "hidden": 1,
+   "label": "Tool Call ID",
+   "read_only": 1
+  }
+ ],
+ "in_create": 1,
+ "links": [],
+ "modified": "2026-12-23 12:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Prime AI",
+ "name": "AI Message",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "if_owner": 1,
+   "read": 1,
+   "role": "Desk User"
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": []
+}

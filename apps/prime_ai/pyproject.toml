@@ -1,0 +1,17 @@
+[project]
+name = "prime_ai"
+description = "AI assistant inside ERPNext Desk"
+requires-python = ">=3.11"
+dynamic = ["version"]
+# Exact versions on purpose: upgrade only after the test suite passes.
+dependencies = [
+    "langchain-core==1.9.6",
+    "langchain-anthropic==1.9.3",
+    "anthropic==2.25.0",
+    "langchain-openai==1.8.11",
+    "openai==3.76.1",
+]
+
+[build-system]
+requires = ["flit_core >=3.4,<4"]
+build-backend = "flit_core.buildapi"

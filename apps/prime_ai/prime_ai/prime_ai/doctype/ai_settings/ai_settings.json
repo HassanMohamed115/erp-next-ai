@@ -1,0 +1,116 @@
+{
+ "actions": [],
+ "creation": "2026-12-23 12:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "enabled",
+  "cb1",
+  "monthly_limit_usd",
+  "retention_days",
+  "sb_limits",
+  "max_steps",
+  "max_runtime_seconds",
+  "cb2",
+  "sb_access",
+  "allowed_roles",
+  "allowed_doctypes",
+  "sb_prompt",
+  "extra_instructions"
+ ],
+ "fields": [
+  {
+   "description": "Turning this off stops the assistant immediately for everyone.",
+   "fieldname": "enabled",
+   "fieldtype": "Check",
+   "label": "Enabled"
+  },
+  {
+   "fieldname": "cb1",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "10",
+   "description": "0 means no limit.",
+   "fieldname": "monthly_limit_usd",
+   "fieldtype": "Float",
+   "label": "Monthly Limit per User (USD)"
+  },
+  {
+   "default": "90",
+   "description": "0 keeps chats forever. The usage log is always kept.",
+   "fieldname": "retention_days",
+   "fieldtype": "Int",
+   "label": "Delete Chats After (Days)"
+  },
+  {
+   "fieldname": "sb_limits",
+   "fieldtype": "Section Break",
+   "label": "Limits"
+  },
+  {
+   "default": "15",
+   "fieldname": "max_steps",
+   "fieldtype": "Int",
+   "label": "Maximum Steps per Request"
+  },
+  {
+   "default": "240",
+   "fieldname": "max_runtime_seconds",
+   "fieldtype": "Int",
+   "label": "Maximum Time per Request (Seconds)"
+  },
+  {
+   "fieldname": "cb2",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "sb_access",
+   "fieldtype": "Section Break",
+   "label": "Access"
+  },
+  {
+   "fieldname": "allowed_roles",
+   "fieldtype": "Table",
+   "label": "Allowed Roles",
+   "options": "AI Allowed Role",
+   "reqd": 1
+  },
+  {
+   "fieldname": "allowed_doctypes",
+   "fieldtype": "Table",
+   "label": "Allowed Record Types",
+   "options": "AI Allowed DocType"
+  },
+  {
+   "fieldname": "sb_prompt",
+   "fieldtype": "Section Break",
+   "label": "Company Instructions"
+  },
+  {
+   "description": "Company-specific rules or vocabulary. Applies to new chats.",
+   "fieldname": "extra_instructions",
+   "fieldtype": "Small Text",
+   "label": "Extra Instructions"
+  }
+ ],
+ "issingle": 1,
+ "links": [],
+ "modified": "2026-12-24 12:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Prime AI",
+ "name": "AI Settings",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "read": 1,
+   "role": "System Manager",
+   "write": 1
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": []
+}

@@ -3,9 +3,9 @@ name: erp-dev
 x-bench: &bench
   image: erp-dev-bench
   init: true
-  environment:
+  environment: &bench-env
     SITE_NAME: ${SITE_NAME:-erp.localhost}
-    SITE_APPS: ${SITE_APPS:-erpnext hrms erpnext_arabic_layout prime_bricks prime_ui}
+    SITE_APPS: ${SITE_APPS:-erpnext hrms erpnext_arabic_layout prime_bricks prime_ai prime_ui}
     ADMIN_PASSWORD: ${ADMIN_PASSWORD:?copy .env.example to .env first}
     DB_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:?copy .env.example to .env first}
     WEB_PORT: ${WEB_PORT:-8020}
@@ -71,6 +71,18 @@ services:
   worker:
     <<: *bench
     command: bash docker-dev/run.sh worker
+    depends_on: *after-setup
+
+  # Runs AI assistant requests only, so they never delay other jobs. The only service that gets the keys.
+  ai-worker:
+    <<: *bench
+    environment:
+      <<: *bench-env
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      PRIME_AI_MODEL: ${PRIME_AI_MODEL:-}
+      LANGSMITH_TRACING: "false"
+    command: bash docker-dev/run.sh ai-worker
     depends_on: *after-setup
 
   scheduler:

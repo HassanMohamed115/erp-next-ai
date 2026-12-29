@@ -23,7 +23,8 @@ cat > sites/common_site_config.json <<JSON
  "webserver_port": $WEB_PORT,
  "socketio_port": $SOCKETIO_PORT,
  "file_watcher_port": 6787,
- "server_script_enabled": true
+ "server_script_enabled": true,
+ "workers": {"ai": {"timeout": 900}}
 }
 JSON
 
@@ -65,5 +66,7 @@ if [ ! -f "sites/$SITE_NAME/.ready" ]; then
 else
   echo "==> Migrating $SITE_NAME"
   bench_cmd --site "$SITE_NAME" migrate
+  # adds apps that joined SITE_APPS after the site was created; installed ones are skipped
+  bench_cmd --site "$SITE_NAME" install-app $SITE_APPS
 fi
 echo "==> Ready: http://localhost:$WEB_PORT"

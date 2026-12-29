@@ -734,4 +734,22 @@ html[dir="rtl"] #alert-container {
 	right: auto;
 	text-align: right;
 }
-
+/* phones: five icons of 44px fit beside the search only without the gaps between them */
+@media (max-width: 575.98px) {
+	html .navbar .navbar-nav > .nav-item {
+		margin-inline: 0;
+	}
+	.navbar .navbar-collapse > form,
+	.navbar .navbar-collapse .search-bar,
+	.navbar .navbar-collapse .awesomplete,
+	.navbar .navbar-collapse .awesomplete > input {
+		min-width: 0;
+	}
+	.navbar .navbar-collapse > .navbar-nav {
+		flex-shrink: 0;
+	}
+	/* the sidebar already carries the logo; the room goes to the search */
+	body.pui-shell .navbar .navbar-home {
+		display: none;
+	}
+}

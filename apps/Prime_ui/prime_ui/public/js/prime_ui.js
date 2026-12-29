@@ -1,13 +1,27 @@
 // Left sidebar listing every workspace the user is allowed to open.
 (() => {
+	// The AI assistant is a page of the prime_ai app. Without that app, or for a user who may not use it,
+	// there is no link to it and the ERP opens on the normal workspace.
+	const ASSISTANT = "ai-assistant";
+	const has_assistant = !!frappe.boot.prime_ai?.available;
+	// a site still in the setup wizard keeps its own home
+	if (has_assistant && frappe.boot.home_page !== "setup-wizard") {
+		frappe.boot.home_page = ASSISTANT;
+		// Frappe turns an empty route (logo, brand, Home) into the default workspace; keep it at /app
+		const make_url = frappe.router.make_url;
+		frappe.router.make_url = function (params) {
+			return params.length ? make_url.call(this, params) : "/app";
+		};
+	}
+
 	const slug = (text) => frappe.router.slug(text);
 	const href = (page) => "/app/" + (page.public ? "" : "private/") + slug(page.title);
 
 	function group_label(page) {
-		if (!page.public) return __("My Workspaces");
+		if (!page.public) return "My Workspaces";
 		const app = (frappe.boot.module_app || {})[frappe.scrub(page.module || "")];
 		const names = { frappe: "System", erpnext: "ERPNext", hrms: "HR", prime_bricks: "Prime Bricks" };
-		return __(names[app] || (app ? frappe.unscrub(app) : "Main"));
+		return names[app] || (app ? frappe.unscrub(app) : "Main");
 	}
 
 	const svg = (body) =>
@@ -16,8 +30,8 @@
 		globe: svg('<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/>'),
 		moon: svg('<path d="M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5z"/>'),
 		sun: svg('<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>'),
-		sparkles: svg('<path d="M11 4l1.8 5.2L18 11l-5.2 1.8L11 18l-1.8-5.2L4 11l5.2-1.8z"/><path d="M19 3v4M17 5h4"/>'),
 		chevron: svg('<path d="m9 6 6 6-6 6"/>'),
+		sparkles: svg('<path d="M11 4l1.8 5.2L18 11l-5.2 1.8L11 18l-1.8-5.2L4 11l5.2-1.8z"/><path d="M19 3v4M17 5h4"/>'),
 		panel: svg('<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16"/>'),
 	};
 	const COLLAPSED = "pui-collapsed";
@@ -27,17 +41,65 @@
 			.attr({ title: label, "aria-label": label })
 			.html(icon);
 
-	function toggle_language() {
-		const language = frappe.boot.lang === "ar" ? "en" : "ar";
-		frappe
-			.xcall("frappe.client.set_value", {
-				doctype: "User",
-				name: frappe.session.user,
-				fieldname: "language",
-				value: language,
-			})
-			.then(() => frappe.ui.toolbar.clear_cache());
+	// swap a Frappe stylesheet for its left-to-right or right-to-left twin
+	function swap_styles(rtl) {
+		const assets = frappe.boot.assets_json;
+		document.querySelectorAll('link[rel="stylesheet"]').forEach((old) => {
+			const path = new URL(old.href).pathname;
+			const name = Object.keys(assets).find((key) => key.endsWith(".css") && assets[key] === path);
+			const target = name && assets[(rtl ? "rtl_" : "") + name.replace(/^rtl_/, "")];
+			if (!target || target === path) return;
+			const fresh = old.cloneNode();
+			fresh.href = target;
+			// the old one stays until the new one is ready, so the page never shows unstyled
+			fresh.addEventListener("load", () => old.remove());
+			old.after(fresh);
+		});
 	}
+
+	let switching = false;
+	async function toggle_language() {
+		if (switching) return;
+		switching = true;
+		const language = frappe.boot.lang === "ar" ? "en" : "ar";
+		try {
+			const [messages] = await Promise.all([
+				frappe.xcall("prime_ui.api.messages", { language }),
+				frappe.xcall("prime_ui.api.set_language", { language }),
+			]);
+			const previous = frappe._messages;
+			frappe._messages = messages;
+			frappe.boot.lang = language;
+			const rtl = language === "ar";
+			document.documentElement.lang = language;
+			document.documentElement.dir = rtl ? "rtl" : "ltr";
+			swap_styles(rtl);
+			relabel();
+			frappe.prime_ui.translate_desk(previous);
+			// the assistant (prime_ai) and the ADVIXS page redraw their own text
+			$(document).trigger("pui:language");
+		} finally {
+			switching = false;
+		}
+	}
+
+	function relabel() {
+		const name = (node, text) => $(node).attr({ title: text, "aria-label": text });
+		name(".pui-lang", language_name());
+		name(".pui-theme", __("Toggle Theme"));
+		name(".pui-toggle", __("Toggle Sidebar"));
+		$("#pui-sidebar").attr("aria-label", __("Menu"));
+		$(".pui-search").attr({ placeholder: __("Search menu"), "aria-label": __("Search menu") });
+		$(".pui-group").each(function () {
+			$(this).children("span").text(__(this.dataset.group));
+		});
+		$(".pui-link").each(function () {
+			const title = __(this.dataset.page);
+			$(this).attr("title", title).children("span").text(title);
+		});
+	}
+
+	const language_name = () => (frappe.boot.lang === "ar" ? "English" : "العربية");
 
 	const is_dark = () => document.documentElement.getAttribute("data-theme") === "dark";
 
@@ -52,8 +114,7 @@
 	function add_top_icons() {
 		const bar = $(".navbar .navbar-collapse > .navbar-nav");
 		if (!bar.length || bar.find(".pui-lang").length) return;
-		const language = frappe.boot.lang === "ar" ? "English" : "العربية";
-		const lang = icon_button("btn-reset nav-link pui-icon pui-lang", language, ICONS.globe);
+		const lang = icon_button("btn-reset nav-link pui-icon pui-lang", language_name(), ICONS.globe);
 		const theme = icon_button("btn-reset nav-link pui-icon pui-theme", __("Toggle Theme"), "");
 		const paint = () => theme.html(is_dark() ? ICONS.sun : ICONS.moon);
 		paint();
@@ -63,15 +124,13 @@
 		});
 		lang.on("click", toggle_language);
 		theme.on("click", toggle_theme);
-		const ai = icon_button("btn-reset nav-link pui-icon pui-ai", __("AI Assistant"), ICONS.sparkles);
-		ai.on("click", () => frappe.prime_ui.open_assistant());
 		const item = (node) => $('<li class="nav-item"></li>').append(node);
-		bar.prepend(item(ai), item(lang), item(theme));
+		bar.prepend(item(lang), item(theme));
 	}
 
 	function link(page, depth) {
 		const a = $(`<a class="pui-link"></a>`)
-			.attr({ href: href(page), title: __(page.title) })
+			.attr({ href: href(page), title: __(page.title), "data-page": page.title })
 			.css("--depth", depth);
 		a.append(frappe.utils.icon(page.icon || "folder-normal", "md"));
 		a.append($("<span></span>").text(__(page.title)));
@@ -79,10 +138,10 @@
 	}
 
 	// same markup as a workspace link, so it gets the same hover, active and collapsed styles
-	function ai_link() {
-		const a = $(`<a class="pui-link"></a>`).attr({ href: "/app/ai-assistant", title: "AI" });
-		a.append($(ICONS.sparkles).addClass("icon icon-md pui-ai-mark"));
-		a.append($("<span></span>").text("AI"));
+	function assistant_link() {
+		const title = __("AI Assistant");
+		const a = $(`<a class="pui-link"></a>`).attr({ href: "/app/" + ASSISTANT, title, "data-page": "AI Assistant" });
+		a.append($(ICONS.sparkles).addClass("icon icon-md pui-ai-mark"), $("<span></span>").text(title));
 		return a;
 	}
 
@@ -95,7 +154,7 @@
 
 	function group_header(label) {
 		const header = $(`<button type="button" class="pui-group"><span></span></button>`);
-		header.find("span").text(label);
+		header.find("span").text(__(label));
 		header.append(ICONS.chevron);
 		header.on("click", () => {
 			const closed = closed_groups();
@@ -139,7 +198,7 @@
 			});
 		const seen = new Set();
 		const closed = closed_groups();
-		sidebar.find("nav").append(ai_link());
+		if (has_assistant) sidebar.find("nav").append(assistant_link());
 		groups.forEach((items, label) => {
 			const header = group_header(label);
 			const links = $(`<div class="pui-group-links"></div>`);
@@ -223,7 +282,7 @@
 			route[0] === "Workspaces"
 				? "/app/" + (route[1] === "private" ? "private/" + slug(route[2] || "") : slug(route[1] || ""))
 				: // the assistant is also the home screen, at / and /app
-					window.location.pathname.replace(/^\/(app\/?)?$/, "/app/ai-assistant");
+					window.location.pathname.replace(/^\/(app\/?)?$/, "/app/" + ASSISTANT);
 		$(".pui-link").each(function () {
 			$(this).toggleClass("active", $(this).attr("href") === current);
 		});

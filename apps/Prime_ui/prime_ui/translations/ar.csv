@@ -38,22 +38,27 @@ Tax & Benefits,الضرائب والمزايا
 Welcome Workspace,صفحة الترحيب
 "Finance, customers, projects, staff and sales in one place",المالية والعملاء والمشروعات والموظفون والمبيعات في مكان واحد
 {0} records,{0} سجل
-AI Assistant,المساعد الذكي
-Demo,تجريبي
-New chat,محادثة جديدة
-Type a message,اكتب رسالتك
 Send,إرسال
-How can I help you?,كيف يمكنني مساعدتك؟
-Create a task,إنشاء مهمة
-Update a task,تعديل مهمة
-Delete a task,حذف مهمة
-Sample task,مهمة تجريبية
 Review,مراجعة
 Confirm,تأكيد
 Cancel,إلغاء
-Cancelled.,تم الإلغاء.
 Close,إغلاق
-Demo only: nothing was changed.,تجربة فقط: لم يتغير أي شيء.
-This would delete the record.,سيؤدي هذا إلى حذف السجل.
-Here is what I would suggest. Sample data for illustration only.,هذا ما أقترحه. البيانات للتوضيح فقط.
-The assistant is not connected yet. This is a demo reply.,المساعد غير متصل بعد. هذا رد تجريبي.
+Try again,حاول مرة أخرى
+Search or type a command ({0}),ابحث أو اكتب أمراً ({0})
+List View,عرض القائمة
+Filter By,تصفية حسب
+Edit Filters,تعديل عوامل التصفية
+Save Filter,حفظ التصفية
+Edit Full Form,فتح النموذج الكامل
+Add Row,إضافة صف
+From Opportunity,من فرصة بيعية
+From Prospect,من عميل متوقع
+Internal Customer,عميل داخلي
+Portal Users,مستخدمو البوابة
+Reports & Masters,التقارير والبيانات الأساسية
+Total Outgoing Bills,إجمالي الفواتير الصادرة
+Total Incoming Bills,إجمالي الفواتير الواردة
+Total Incoming Payment,إجمالي المقبوضات
+Total Outgoing Payment,إجمالي المدفوعات
+No.,م
+Skip,تخطي

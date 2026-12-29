@@ -190,4 +190,8 @@
 		});
 		schedule();
 	});
+	$(document).on("pui:language", () => {
+		document.querySelector("#page-Workspaces .pui-hero")?.remove();
+		schedule();
+	});
 })();
